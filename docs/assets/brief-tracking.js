@@ -64,9 +64,12 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var id = e.target.getAttribute('data-section');
-        if (e.isIntersecting && !seen[id]) { seen[id] = true; mixpanel.track('Section Viewed', { visitor_token: token || null, section: id }); }
+        // Read = half the section on screen, or, for a section taller than the screen,
+        // the section filling half the screen.
+        var read = e.intersectionRatio >= 0.5 || e.intersectionRect.height >= 0.5 * window.innerHeight;
+        if (e.isIntersecting && read && !seen[id]) { seen[id] = true; mixpanel.track('Section Viewed', { visitor_token: token || null, section: id }); }
       });
-    }, { threshold: 0.5 });
+    }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     document.querySelectorAll('[data-section]').forEach(function (s) { io.observe(s); });
 
     window.addEventListener('scroll', function () {

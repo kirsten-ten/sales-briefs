@@ -22,7 +22,7 @@ The customer ("Acme Robotics") and the people in the test are fictional.
 
 - `docs/` is the GitHub Pages site (Settings → Pages → Deploy from branch `main`, folder `/docs`).
   The Pages site must stay **public**; the repo itself can be private.
-- `docs/<brief>/index.html` is one brief. `docs/assets/` holds the tracking script and Mixpanel.
+- `docs/<brief>/index.html` is one brief. `docs/northwind-mobility-7e3b91/` is a test brief on the real brief design with a fictional customer. `docs/assets/` holds the tracking script and Mixpanel.
 - `tools/make-links.js` makes personal links (R17). `tools/r8-report.js` is the R8 report.
 - `test/e2e.js` drives Chromium through the visitor scenarios.
 

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" class="gated">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Northwind Mobility and Tensorleap: Driver Monitoring Brief (test)</title>
+<style>@font-face{font-family:"Silka";src:url(https://cdn.prod.website-files.com/68ca5f6b4228f22d03424b3f/68ca7224707e934792a4f932_silka-regular-webfont.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Silka";src:url(https://cdn.prod.website-files.com/68ca5f6b4228f22d03424b3f/68ca71470b2c47e1d42ed93b_silka-medium-webfont.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Silka Mono";src:url(https://cdn.prod.website-files.com/68ca5f6b4228f22d03424b3f/68ca70d282e038a6cc8e05e5_silkamono-medium-webfont.woff) format("woff");font-weight:400 500;font-display:swap}
+:root{
+  --bg:#1D1E25; --bg-deep:#191A20; --surface:#24262D; --line:#383E49; --line-soft:rgba(255,255,255,.10);
+  --ink:#FFFFFF; --ink-soft:#E0E0E0; --muted:#8D939B;
+  --green:#00BE7B; --green-hover:#00A86C; --lime:#E4FF83;
+  --paper:#E0E0E0; --paper-ink:#22242B; --paper-muted:#55595F; --paper-line:#C4C6C9;
+  --sans:"Silka",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Silka Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --fs-display:clamp(34px,4.3vw,56px); --fs-h2:clamp(28px,3.4vw,40px); --fs-h3:20px; --fs-body:17px; --fs-small:15px; --fs-label:12px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-body);line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:720px){.wrap{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
+}
+h1,h2,h3{margin:0;font-weight:500;text-wrap:balance}
+h1{font-size:var(--fs-display);line-height:.98;letter-spacing:-.045em}
+h2{font-size:var(--fs-h2);line-height:1.05;letter-spacing:-.035em}
+h3{font-size:var(--fs-h3);line-height:1.2;letter-spacing:-.02em}
+p{margin:0;max-width:62ch}
+.label{font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.label.g{color:var(--green)}
+.label.l{color:var(--lime)}
+.svgmono{font-family:var(--mono);font-size:11px;letter-spacing:.03em}
+.logo{height:22px;width:auto;color:var(--ink);display:block}
+.fig{display:block;width:100%;height:auto;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding-block:28px 0}
+.top .meta{display:flex;flex-wrap:wrap;gap:6px 24px}
+.hero{display:grid;gap:40px;padding-block:48px 64px;align-items:center}
+@media (min-width:900px){.hero{grid-template-columns:1.15fr 1fr;gap:56px}
+}
+.hero-text{display:flex;flex-direction:column;gap:22px;min-width:0}
+.hero-text .lede{color:var(--ink-soft);font-size:19px;line-height:1.45}
+.byline{display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--muted);font-size:var(--fs-small)}
+.byline strong{color:var(--ink-soft);font-weight:500}
+.sec{padding-block:64px;border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-direction:column;gap:14px;margin-bottom:36px}
+.sec-head p{color:var(--ink-soft)}
+.plan{background:var(--paper);color:var(--paper-ink)}
+.plan .wrap{padding-block:72px}
+.plan .label{color:var(--paper-muted)}
+.plan .sec-head p{color:var(--paper-muted)}
+.track{list-style:none;margin:0 0 48px;padding:0;display:grid;gap:0;grid-template-columns:1fr}
+@media (min-width:860px){.track{grid-template-columns:repeat(6,1fr)}
+}
+.track li{position:relative;padding:14px 14px 16px 0;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--paper-line);min-width:0}
+.track li.done{border-top-color:var(--paper-ink)}
+.track li.now{border-top-color:var(--green)}
+.track .s{font-weight:500;font-size:16px;letter-spacing:-.01em}
+.track .d{font-family:var(--mono);font-size:12px;color:var(--paper-muted);letter-spacing:.02em}
+.track li.now .d{color:#007A50}
+@media (max-width:859px){.track li{border-top:0;border-left:3px solid var(--paper-line);padding:10px 0 10px 16px}
+.track li.done{border-left-color:var(--paper-ink)}
+.track li.now{border-left-color:var(--green)}
+}
+.ask{background:var(--paper-ink);color:var(--ink);padding:28px 26px;display:flex;flex-direction:column;gap:16px}
+.ask .label{color:var(--lime)}
+.ask p{color:var(--ink-soft);font-size:var(--fs-small)}
+.contact{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.addr code{font-family:var(--mono);font-size:14px;color:var(--ink);user-select:all;word-break:break-all}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--green);color:var(--paper-ink);font:500 14px var(--sans);padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-hover)}
+footer{padding-block:32px 48px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.hero .fig{animation:rise .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
+}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.mini>div{background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mini b{font-weight:500;font-size:16px;letter-spacing:-.01em}
+@media (max-width:520px){.mini{grid-template-columns:1fr}
+}
+.fitline{margin-top:28px;max-width:none;color:var(--ink-soft);font-size:var(--fs-small)}
+.fitline .label{margin-right:10px}
+.fitline b{color:var(--ink);font-weight:500}
+.plan .wrap{padding-block:56px}
+.track{margin-bottom:32px}
+.ask{display:grid;gap:20px}
+@media (min-width:900px){.ask{grid-template-columns:1.5fr 1fr;align-items:end;gap:40px}
+}
+.ask-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.contact{min-width:0}
+@media (min-width:900px){.contact{border-top:0;padding-top:0}
+}
+.sec{padding-block:56px}
+.hero{padding-block:40px 56px}
+.cobrand{display:inline-flex;align-items:center;background:#FFFFFF;border-radius:6px;padding:7px 11px}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brandrow .x{font-family:var(--mono);font-size:12px;color:var(--muted)}
+body{margin:0}
+:root{--surface-2:rgba(255,255,255,.05);--border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);--green-400:#2ED69A;--est-soft:rgba(228,255,131,.14);--pov-soft:rgba(0,190,123,.16);--pub-soft:rgba(255,255,255,.10);--lic:#4A4E59}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+}
+.cobrand{display:inline-flex;align-items:center;background:#FFFFFF;border-radius:6px;padding:7px 11px}
+.cobrand img,.cobrand svg{display:block;height:20px;width:auto}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brandrow .x{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.top{padding-block:28px 18px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg-deep)}
+.snav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(25,26,32,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.snav-in{display:flex;align-items:center;gap:6px;min-height:52px;overflow-x:auto;scrollbar-width:none}
+.snav-in::-webkit-scrollbar{display:none}
+.snav a{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.snav a:hover{color:var(--ink)}
+.snav a.on{color:var(--paper-ink);background:var(--green)}
+.snav-next{margin-left:auto;white-space:nowrap;color:var(--lime)}
+@media (max-width:640px){.snav-next{display:none}
+}
+.fitline{margin-top:28px}
+.svgq{font-family:var(--mono);font-weight:500}
+.sec-head .sub{color:var(--ink-soft);max-width:72ch}
+.povc{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:28px}
+@media (min-width:860px){.povc{grid-template-columns:repeat(3,1fr)}
+}
+.pc{background:var(--bg);padding:20px;display:flex;flex-direction:column;gap:8px}
+.pc h3{font-size:18px}
+.pc p{color:var(--ink-soft);font-size:var(--fs-small)}
+.povrow{display:grid;gap:28px}
+@media (min-width:860px){.povrow{grid-template-columns:1.3fr 1fr;gap:48px}
+}
+.povcol{display:flex;flex-direction:column;gap:10px}
+.povcol p{color:var(--ink-soft);font-size:var(--fs-small);margin-bottom:8px}
+.steps{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--ink-soft);font-size:var(--fs-small)}
+.steps b{color:var(--ink);font-weight:500}
+.cobrand{background:transparent;border-radius:6px}
+.pains{display:flex;flex-direction:column}
+.pain{padding-block:44px;border-top:1px solid var(--line);display:grid;gap:24px;scroll-margin-top:72px}
+.pain:first-child{border-top:0;padding-top:0}
+.pain-h{display:grid;gap:10px;max-width:820px}
+.pain-h .n{font-family:var(--mono);font-size:var(--fs-label);color:var(--lime);letter-spacing:.04em}
+.pain-h h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.12}
+.pain-h p{color:var(--ink-soft);max-width:72ch}
+.pain-b{display:grid;gap:24px}
+@media (min-width:900px){.pain-b{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:start}
+}
+.pain-vis{min-width:0}
+.pain-txt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pain-txt p{color:var(--ink-soft);font-size:var(--fs-small)}
+.pain-txt p b{color:var(--ink);font-weight:500}
+.get{margin-top:6px;border-left:3px solid var(--green);background:rgba(0,190,123,.08);padding:12px 14px;display:grid;gap:4px;border-radius:0 8px 8px 0}
+.get .label{color:var(--green)}
+.get p{color:var(--ink)!important}
+.said{margin-top:4px;font-size:14px!important;color:var(--muted)!important;font-style:italic}
+.said span{display:block;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.def{border:1px dashed var(--lime);border-radius:10px;padding:14px 16px;display:grid;gap:6px;max-width:820px}
+.def p{color:var(--ink);font-size:var(--fs-small)}
+.how{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+@media (min-width:860px){.how{grid-template-columns:repeat(3,1fr)}
+}
+.how-c{background:var(--bg);padding:22px 20px;display:flex;flex-direction:column;gap:10px}
+.how-c h3{font-size:18px}
+.how-c p{color:var(--ink-soft);font-size:var(--fs-small)}
+@keyframes apMerge{0%,15%{transform:translateX(70px)}45%,85%{transform:translateX(0)}100%{transform:translateX(70px)}}
+.cobrand{padding:4px 0}
+.cobrand svg{height:26px;width:auto;display:block}
+@media (prefers-reduced-motion:no-preference){@keyframes apScan{0%{transform:translateY(0);opacity:0}5%{opacity:.8}45%{transform:translateY(228px);opacity:.8}50%,100%{transform:translateY(228px);opacity:0}}
+.an-d1,.an-d2,.an-d3{animation:7s ease-out infinite both}
+.an-d1{animation-name:apD1}
+.an-d2{animation-name:apD2}
+.an-d3{animation-name:apD3}
+@keyframes apD1{0%,12%{opacity:0}17%,86%{opacity:1}94%,100%{opacity:0}}
+@keyframes apD2{0%,30%{opacity:0}35%,86%{opacity:1}94%,100%{opacity:0}}
+@keyframes apD3{0%,46%{opacity:0}52%,86%{opacity:1}94%,100%{opacity:0}}
+.an-glare{animation:apGlare 3.6s ease-in-out infinite}
+@keyframes apGlare{50%{opacity:.45}}
+.an-tile{animation:apTile 7s ease-in-out infinite both}
+@keyframes apTile{0%,20%{fill:#4A4F5A}35%,85%{fill:#00BE7B}100%{fill:#4A4F5A}}
+@keyframes apFill{0%{transform:scaleX(.1)}30%,100%{transform:scaleX(1)}}
+@keyframes apMove{0%{transform:translateX(0);opacity:0}10%{opacity:.85}85%{opacity:.85}100%{transform:translateX(88px);opacity:0}}
+@keyframes apBar{0%,8%{transform:scaleX(.05)}38%,88%{transform:scaleX(1)}100%{transform:scaleX(.05)}}
+
+}
+
+</style>
+<style>
+.testbar{background:var(--lime);color:#191A20;font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:6px 16px}
+.brandrow .cobrand{background:#FFFFFF !important;border-radius:6px;padding:6px 11px}
+.cobrand-name{font:600 15px var(--sans);color:#191A20;white-space:nowrap;line-height:20px}
+html.gated .wrap,html.gated .snav,html.gated .plan{filter:blur(8px);pointer-events:none;user-select:none}
+#gate{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:16px;background:rgba(10,11,14,.72)}
+#gate[hidden]{display:none}
+.gate-card{margin:auto;width:100%;max-width:420px;box-sizing:border-box;background:var(--bg);border:1px solid var(--border-strong);border-radius:14px;padding:28px}
+.gate-card h2{margin:8px 0 6px;font:600 26px/1.2 var(--sans);color:var(--ink)}
+.gate-card p{margin:0 0 8px;color:var(--ink)}
+.gate-card label{display:block;margin:14px 0 6px;font:400 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gate-card input{box-sizing:border-box;width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--ink);font:400 16px var(--sans)}
+.gate-card input:focus{outline:2px solid var(--green);outline-offset:1px}
+.gate-card .btn{margin-top:16px;width:100%;justify-content:center}
+.gate-card .err{min-height:20px;margin:8px 0 0;color:#FF9B9B;font-size:14px}
+.gate-card .fine{margin-top:12px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body data-brief="northwind-mobility-7e3b91">
+<div class="testbar">Test page · fictional customer</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tllogo" viewBox="0 0 614.227 100">
+  <path transform="translate(57.137 25.737)" d="M 3.011 12.661 C 6.183 14.836 10.496 14.051 12.671 10.879 C 14.845 7.706 14.025 3.393 10.888 1.219 C 7.716 -0.956 3.403 -0.136 1.228 3.001 C -0.946 6.138 -0.162 10.487 3.011 12.661 Z"></path>
+  <path transform="translate(0.000 60.384)" d="M 10.888 1.219 C 7.716 -0.956 3.403 -0.136 1.228 3.001 C -0.946 6.174 -0.162 10.487 3.011 12.661 C 6.183 14.836 10.496 14.016 12.671 10.879 C 14.845 7.742 14.025 3.393 10.888 1.219 Z"></path>
+  <path transform="translate(0.043 25.727)" d="M 39.431 61.612 C 39.039 61.327 38.611 61.113 38.184 60.935 L 38.184 40.724 C 38.184 35.128 35.831 29.745 31.696 25.967 L 13.445 9.284 C 14.479 6.397 13.517 3.046 10.879 1.228 C 7.706 -0.946 3.393 -0.162 1.219 3.011 C -0.956 6.183 -0.136 10.496 3.001 12.671 C 5.104 14.097 7.671 14.203 9.845 13.241 L 28.096 29.923 C 31.126 32.704 32.872 36.625 32.872 40.724 L 32.872 60.935 C 31.696 61.434 30.627 62.254 29.842 63.395 C 27.668 66.567 28.452 70.88 31.625 73.055 C 34.797 75.229 39.11 74.409 41.285 71.272 C 43.459 68.1 42.639 63.787 39.502 61.612 L 39.431 61.612 Z"></path>
+  <path transform="translate(28.523 0.000)" d="M 39.502 61.603 C 37.399 60.177 34.833 60.07 32.658 61.032 L 14.408 44.35 C 11.378 41.57 9.631 37.649 9.631 33.55 L 9.631 13.338 C 10.808 12.839 11.877 12.02 12.661 10.879 C 14.836 7.706 14.051 3.393 10.879 1.219 C 7.706 -0.956 3.393 -0.136 1.219 3.001 C -0.956 6.138 -0.136 10.487 3.001 12.661 C 3.393 12.946 3.821 13.16 4.249 13.338 L 4.249 33.55 C 4.249 39.146 6.637 44.528 10.736 48.307 L 28.987 64.989 C 27.953 67.876 28.916 71.227 31.553 73.045 C 34.726 75.219 39.039 74.435 41.213 71.263 C 43.388 68.09 42.568 63.777 39.431 61.603 L 39.502 61.603 Z"></path>
+  <path transform="translate(208.542 27.559)" d="M 34.291 0 L 21.102 0 C 15.542 0 11.015 4.527 10.979 10.088 L 10.979 0 L 0 0 L 0 52.756 L 10.979 52.756 L 10.979 10.123 L 36.43 10.123 L 36.43 52.756 L 47.409 52.756 L 47.409 13.118 C 47.409 5.882 41.527 0 34.291 0 Z"></path>
+  <path transform="translate(373.654 27.559)" d="M 0 13.118 L 0 52.756 L 10.979 52.756 L 10.979 10.123 L 32.58 10.123 L 32.58 0 L 13.153 0 C 5.917 0 0.036 5.882 0.036 13.118 L 0 13.118 Z"></path>
+  <path transform="translate(411.652 6.065)" d="M 10.979 0 L 0 0 L 0 61.132 C 0 68.369 5.882 74.25 13.118 74.25 L 20.817 74.25 L 20.817 64.127 L 10.979 64.127 L 10.979 0 Z"></path>
+  <path transform="translate(261.975 27.525)" d="M 35.539 25.487 L 10.979 16.967 L 10.979 10.123 L 42.026 10.123 L 42.026 0 L 13.902 0 C 6.238 0 0 6.202 0 13.902 C 0 19.819 3.743 25.095 9.339 27.019 L 34.006 35.574 L 34.006 42.668 L 1.782 42.668 L 1.782 52.791 L 30.941 52.791 C 38.711 52.791 44.985 46.518 44.985 38.747 C 44.985 32.758 41.206 27.447 35.539 25.487 Z"></path>
+  <path transform="translate(311.056 26.456)" d="M 28.018 0 C 11.977 0 0 12.013 0 27.447 C 0 42.882 11.977 54.894 28.018 54.894 C 44.058 54.894 56.035 42.882 56.035 27.447 C 56.035 12.013 44.058 0 28.018 0 Z M 28.018 44.7 C 18.072 44.7 10.872 37.179 10.872 27.447 C 10.872 17.716 18.072 10.195 28.018 10.195 C 37.963 10.195 45.163 17.716 45.163 27.447 C 45.163 37.179 37.963 44.7 28.018 44.7 Z"></path>
+  <path transform="translate(148.228 26.456)" d="M 27.233 0 C 11.264 0 0 11.799 0 27.519 C 0 43.238 11.692 54.93 27.625 54.93 C 36.965 54.93 46.589 50.332 51.472 41.527 L 43.452 35.717 C 39.495 41.919 34.22 44.735 27.625 44.735 C 18.5 44.735 11.763 38.533 11.264 30.62 L 52.185 30.62 C 52.506 28.909 52.613 27.198 52.613 25.558 C 52.613 11.442 42.632 0.036 27.233 0.036 L 27.233 0 Z M 11.549 22.457 C 12.939 15.043 19.07 9.838 27.162 9.838 C 34.755 9.838 40.957 15.043 41.599 22.457 L 11.549 22.457 Z"></path>
+  <path transform="translate(107.737 12.481)" d="M 20.96 0.036 L 9.981 0.036 L 9.981 15.078 L 0 15.078 L 0 25.202 L 9.981 25.202 L 9.981 54.716 C 9.981 61.988 15.862 67.834 23.098 67.834 L 34.398 67.834 L 34.398 57.71 L 20.96 57.71 L 20.96 25.166 L 36.109 25.166 L 36.109 15.043 L 20.96 15.043 L 20.96 0 L 20.96 0.036 Z"></path>
+  <path transform="translate(434.112 26.456)" d="M 27.233 0 C 11.264 0 0 11.799 0 27.519 C 0 43.238 11.692 54.93 27.625 54.93 C 36.965 54.93 46.553 50.332 51.472 41.527 L 43.452 35.717 C 39.496 41.919 34.22 44.735 27.625 44.735 C 18.5 44.735 11.763 38.533 11.264 30.62 L 52.185 30.62 C 52.506 28.909 52.613 27.198 52.613 25.558 C 52.613 11.442 42.632 0.036 27.233 0.036 L 27.233 0 Z M 11.514 22.457 C 12.904 15.043 19.035 9.838 27.126 9.838 C 34.719 9.838 40.921 15.043 41.563 22.457 L 11.514 22.457 Z"></path>
+  <path transform="translate(492.780 26.456)" d="M 45.27 8.305 C 41.385 3.315 35.432 0 26.485 0 C 11.478 0 0 10.979 0 27.198 C 0 43.417 11.478 54.93 26.485 54.93 C 35.432 54.93 41.385 51.651 45.27 46.625 L 45.27 53.825 L 56.142 53.825 L 56.142 1.105 L 45.27 1.105 L 45.27 8.305 Z M 27.804 45.163 C 17.645 45.163 10.872 36.929 10.872 27.198 C 10.872 17.466 17.645 9.803 27.804 9.803 C 37.963 9.803 45.199 17.502 45.199 27.198 C 45.199 36.893 37.963 45.163 27.804 45.163 Z"></path>
+  <path transform="translate(558.085 26.456)" d="M 29.657 0 C 20.71 0 14.793 3.279 10.872 8.305 L 10.872 1.105 L 0 1.105 L 0 73.537 L 10.872 73.537 L 10.872 46.625 C 14.757 51.615 20.71 54.93 29.657 54.93 C 44.664 54.93 56.142 43.951 56.142 27.732 C 56.142 11.514 44.664 0 29.657 0 Z M 28.338 45.128 C 18.251 45.128 10.943 37.428 10.943 27.732 C 10.943 18.037 18.179 9.767 28.338 9.767 C 38.497 9.767 45.27 18.001 45.27 27.732 C 45.27 37.464 38.497 45.128 28.338 45.128 Z"></path>
+</symbol></svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow"><svg viewBox="0 0 614.227 100" fill="currentColor" role="img" aria-label="Tensorleap" class="logo"><use href="#tllogo"></use></svg><span class="x" aria-hidden="true">×</span><span class="cobrand"><span class="cobrand-name">Northwind Mobility</span></span></div>
+    <div class="meta">
+      <span class="label">Prepared for Northwind Mobility · Driver monitoring</span>
+      <span class="label">Updated Nov 26, 2026</span>
+      <span class="label g">v1</span>
+    </div>
+  </header>
+</div>
+
+<nav class="snav" aria-label="Sections">
+  <div class="wrap snav-in">
+    <a href="#case" class="on">The case</a>
+    <a href="#how">How it works</a>
+    <a href="#dev">For developers</a>
+    <a href="#pov">Proof of Value</a>
+    <a href="#plan">The plan</a>
+    <span class="snav-next label">Next · share with the model owners</span>
+  </div>
+</nav>
+
+<div class="wrap">
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-text">
+      <span class="label l">Internal brief · Driver monitoring models</span>
+      <h1 id="h1">Our edge cases show up in the car first. We'd rather find them before a customer does.</h1>
+      <p class="lede">Our driver monitoring models run on embedded targets in the car, so failures reach us late, as reports from the field. Each one we can patch with more data. What we can't do today is find the next one before it ships. This page sets out the problem and a Proof of Value on one model.</p>
+      <div class="mini">
+        <div><span class="label">Next step</span><b>Share with the model owners</b></div>
+        <div><span class="label">Proof of Value</span><b>Up to 4 weeks, one model</b></div>
+        <div><span class="label">Where it runs</span><b>On prem or our cloud, offline</b></div>
+      </div>
+      <div class="byline">
+        <strong>Alex Rivera, ML Lead, Northwind Mobility</strong>
+        <span>From our call with Tensorleap. Fictional example for testing.</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 580 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="heroT heroD" class="fig"><title id="heroT">What the driver monitoring camera sees, and where the model breaks</title><desc id="heroD">Two cabin camera frames. On the left the model finds the driver's face and eyes. On the right a hand close to the camera washes the image out and face detection fails. Below, the same model's failures: scattered and unexplained today, grouped by cause with Tensorleap.</desc><defs><symbol id="drv" overflow="visible"><path d="M-92 120C-84 62 -46 44 0 44C46 44 84 62 92 120Z" fill="#4A4F5A"></path><rect x="-16" y="22" width="32" height="28" fill="#6C7179"></rect><ellipse cx="0" cy="-8" rx="40" ry="50" fill="#8D939B"></ellipse><path d="M-40 -18C-40 -58 -18 -62 0 -62C18 -62 40 -58 40 -18C30 -40 -30 -40 -40 -18Z" fill="#3A3E46"></path><ellipse cx="-15" cy="-6" rx="7" ry="4" fill="#1D1E25"></ellipse><ellipse cx="15" cy="-6" rx="7" ry="4" fill="#1D1E25"></ellipse><path d="M-8 22H8" stroke="#4A4F5A" stroke-width="3"></path></symbol><radialgradient id="glare" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"></stop><stop offset=".55" stop-color="#E9ECEF" stop-opacity=".8"></stop><stop offset="1" stop-color="#E9ECEF" stop-opacity="0"></stop></radialgradient><clippath id="hcA"><rect x="14" y="40" width="270" height="232" rx="8"></rect></clippath><clippath id="hcB"><rect x="296" y="40" width="270" height="232" rx="8"></rect></clippath></defs><rect x="0" y="0" width="580" height="470" rx="12" fill="#24262D"></rect><text x="14" y="28" class="svgmono" fill="#8D939B">DRIVER MONITORING · CABIN CAMERA</text><text x="566" y="28" class="svgmono" fill="#5C626E" text-anchor="end">ILLUSTRATION</text><g clip-path="url(#hcA)"><rect x="14" y="40" width="270" height="232" fill="#2E3138"></rect><use href="#drv" transform="translate(149 168)"></use><path d="M40 272C70 232 228 232 258 272" fill="none" stroke="#1D1E25" stroke-width="12"></path></g><g class="an-d1"><rect x="104" y="98" width="90" height="112" fill="none" stroke="#00BE7B" stroke-opacity=".75"></rect><path d="M104 110V98H116" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><path d="M194 110V98H182" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><path d="M104 198V210H116" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><path d="M194 198V210H182" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><rect x="104" y="78" width="98" height="20" fill="#00BE7B"></rect><text x="111" y="92" class="svgmono" fill="#191A20">FACE · 0.96</text></g><g class="an-d2"><rect x="122" y="150" width="54" height="22" fill="none" stroke="#00BE7B" stroke-opacity=".75"></rect><path d="M122 156V150H128" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><path d="M176 156V150H170" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><path d="M122 166V172H128" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><path d="M176 166V172H170" fill="none" stroke="#00BE7B" stroke-width="2.4"></path><rect x="132" y="130" width="44" height="20" fill="#00BE7B"></rect><text x="139" y="144" class="svgmono" fill="#191A20">EYES</text></g><g clip-path="url(#hcB)"><rect x="296" y="40" width="270" height="232" fill="#2E3138"></rect><use href="#drv" transform="translate(431 168)"></use><path d="M322 272C352 232 510 232 540 272" fill="none" stroke="#1D1E25" stroke-width="12"></path><ellipse class="an-glare" cx="470" cy="150" rx="120" ry="104" fill="url(#glare)"></ellipse><path d="M420 272C430 214 450 176 488 166C520 158 548 176 566 196V272Z" fill="#F4F5F6" opacity=".9"></path></g><g class="an-d3"><rect x="386" y="98" width="90" height="112" fill="none" stroke="#E4FF83" stroke-opacity=".75"></rect><path d="M386 110V98H398" fill="none" stroke="#E4FF83" stroke-width="2.4"></path><path d="M476 110V98H464" fill="none" stroke="#E4FF83" stroke-width="2.4"></path><path d="M386 198V210H398" fill="none" stroke="#E4FF83" stroke-width="2.4"></path><path d="M476 198V210H464" fill="none" stroke="#E4FF83" stroke-width="2.4"></path><rect x="363" y="78" width="113" height="20" fill="#E4FF83"></rect><text x="370" y="92" class="svgmono" fill="#191A20">FACE · MISSED</text></g><text x="446" y="262" class="svgmono" fill="#191A20">HAND TOO CLOSE</text><line x1="14" y1="290" x2="566" y2="290" stroke="#383E49"></line><text x="14" y="316" class="svgmono" fill="#8D939B">THE SAME MODEL'S FAILURES</text><rect x="14" y="328" width="262" height="128" rx="8" fill="#1D1E25"></rect><text x="26" y="348" class="svgmono" fill="#8D939B">TODAY · ONE BY ONE</text><g data-c="172,423 211,439 198,438 40,400 243,415 234,371 138,382 155,409 37,380 96,437 204,375 211,373 171,372 34,433 80,380 252,434 98,441 154,418 79,439 187,441 232,387 114,376 66,367 101,411 35,418 109,387 216,401 104,401 190,367 250,364" data-r="3.4" data-f="#6C7179"><circle cx="172" cy="423" r="3.4" fill="#6C7179"></circle><circle cx="211" cy="439" r="3.4" fill="#6C7179"></circle><circle cx="198" cy="438" r="3.4" fill="#6C7179"></circle><circle cx="40" cy="400" r="3.4" fill="#6C7179"></circle><circle cx="243" cy="415" r="3.4" fill="#6C7179"></circle><circle cx="234" cy="371" r="3.4" fill="#6C7179"></circle><circle cx="138" cy="382" r="3.4" fill="#6C7179"></circle><circle cx="155" cy="409" r="3.4" fill="#6C7179"></circle><circle cx="37" cy="380" r="3.4" fill="#6C7179"></circle><circle cx="96" cy="437" r="3.4" fill="#6C7179"></circle><circle cx="204" cy="375" r="3.4" fill="#6C7179"></circle><circle cx="211" cy="373" r="3.4" fill="#6C7179"></circle><circle cx="171" cy="372" r="3.4" fill="#6C7179"></circle><circle cx="34" cy="433" r="3.4" fill="#6C7179"></circle><circle cx="80" cy="380" r="3.4" fill="#6C7179"></circle><circle cx="252" cy="434" r="3.4" fill="#6C7179"></circle><circle cx="98" cy="441" r="3.4" fill="#6C7179"></circle><circle cx="154" cy="418" r="3.4" fill="#6C7179"></circle><circle cx="79" cy="439" r="3.4" fill="#6C7179"></circle><circle cx="187" cy="441" r="3.4" fill="#6C7179"></circle><circle cx="232" cy="387" r="3.4" fill="#6C7179"></circle><circle cx="114" cy="376" r="3.4" fill="#6C7179"></circle><circle cx="66" cy="367" r="3.4" fill="#6C7179"></circle><circle cx="101" cy="411" r="3.4" fill="#6C7179"></circle><circle cx="35" cy="418" r="3.4" fill="#6C7179"></circle><circle cx="109" cy="387" r="3.4" fill="#6C7179"></circle><circle cx="216" cy="401" r="3.4" fill="#6C7179"></circle><circle cx="104" cy="401" r="3.4" fill="#6C7179"></circle><circle cx="190" cy="367" r="3.4" fill="#6C7179"></circle><circle cx="250" cy="364" r="3.4" fill="#6C7179"></circle></g><text x="120" y="412" class="svgq" fill="#E4FF83" font-size="30">?</text><rect x="304" y="328" width="262" height="128" rx="8" fill="#1D1E25" stroke="#00BE7B" stroke-opacity=".35"></rect><text x="316" y="348" class="svgmono" fill="#00BE7B">WITH TENSORLEAP · BY CAUSE</text><text x="316" y="376" class="svgmono" fill="#FFFFFF">HAND NEAR LENS</text><path class="an-d3" d="M444 372h100" stroke="#00BE7B" stroke-width="6.8" stroke-linecap="round" stroke-dasharray="0 10"></path><text x="316" y="404" class="svgmono" fill="#FFFFFF">BRIGHT LIGHT</text><path class="an-d3" d="M444 400h70" stroke="#00BE7B" stroke-width="6.8" stroke-linecap="round" stroke-dasharray="0 10"></path><text x="316" y="432" class="svgmono" fill="#FFFFFF">UNSEEN FACES</text><path class="an-d3" d="M444 428h50" stroke="#00BE7B" stroke-width="6.8" stroke-linecap="round" stroke-dasharray="0 10"></path></svg>
+  </section>
+
+  <section class="sec" id="case" data-section="case" aria-labelledby="s-case">
+    <div class="sec-head">
+      <span class="label">The case</span>
+      <h2 id="s-case">Three problems, and how Tensorleap fixes each</h2>
+    </div>
+    <div class="pains">
+      <article class="pain" id="p1" aria-labelledby="p1h">
+        <header class="pain-h"><span class="n">PROBLEM 1 · ROBUSTNESS</span><h3 id="p1h">We find our edge cases after they reach the car.</h3>
+          <p>Failures get analyzed after the fact, once a report comes in. If a case is missing from our test data, nothing tells us it is missing until someone hits it.</p></header>
+        <div class="def"><span class="label l">What we mean by a failure mode</span><p>Not one bad frame, but every frame the model gets wrong for the same reason inside the model. A single overexposed hand is a sample. All the frames where a hand near the lens kills face detection are one failure mode, with its size and how bad it is.</p></div>
+        <div class="pain-b">
+          <div class="pain-vis"><svg viewBox="0 0 560 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba1T ba1D" class="fig"><title id="ba1T">Where we find edge cases, today and with Tensorleap</title><desc id="ba1D">Today edge cases arrive one at a time after the model is already in the car, as customer reports. With Tensorleap the same failures are grouped by what the model gets wrong, before the release goes out, including one nobody had reported yet.</desc><rect x="0" y="0" width="560" height="262" rx="10" fill="#24262D"></rect><text x="24" y="26" class="svgmono" fill="#8D939B">TODAY</text><text x="300" y="26" class="svgmono" fill="#00BE7B">WITH TENSORLEAP</text><text x="548" y="26" class="svgmono" fill="#5C626E" text-anchor="end">ILLUSTRATION</text><rect x="12" y="38" width="260" height="212" rx="8" fill="#1D1E25"></rect><rect x="288" y="38" width="260" height="212" rx="8" fill="#1D1E25" stroke="#00BE7B" stroke-opacity=".35"></rect><line x1="26" y1="150" x2="258" y2="150" stroke="#383E49" stroke-width="2"></line><rect x="82" y="132" width="4" height="36" fill="#8D939B"></rect><text x="58" y="186" class="svgmono" fill="#8D939B">RELEASE</text><g class="an-d1"><rect x="119" y="90" width="26" height="22" fill="#E4FF83"></rect><text x="128" y="106" class="svgmono" fill="#191A20">!</text><line x1="132" y1="112" x2="132" y2="150" stroke="#E4FF83" stroke-opacity=".6"></line></g><g class="an-d2"><rect x="157" y="112" width="26" height="22" fill="#E4FF83"></rect><text x="166" y="128" class="svgmono" fill="#191A20">!</text><line x1="170" y1="134" x2="170" y2="150" stroke="#E4FF83" stroke-opacity=".6"></line></g><g class="an-d3"><rect x="195" y="90" width="26" height="22" fill="#E4FF83"></rect><text x="204" y="106" class="svgmono" fill="#191A20">!</text><line x1="208" y1="112" x2="208" y2="150" stroke="#E4FF83" stroke-opacity=".6"></line></g><g class="an-d1"><rect x="231" y="112" width="26" height="22" fill="#E4FF83"></rect><text x="240" y="128" class="svgmono" fill="#191A20">!</text><line x1="244" y1="134" x2="244" y2="150" stroke="#E4FF83" stroke-opacity=".6"></line></g><text x="110" y="76" class="svgmono" fill="#E4FF83">CUSTOMER REPORTS</text><text x="24" y="236" class="svgmono" fill="#8D939B">FOUND AFTER IT SHIPS</text><text x="302" y="74" class="svgmono" fill="#FFFFFF">HAND NEAR LENS</text><path class="an-d1" d="M440 70h90" stroke="#00BE7B" stroke-width="6.4" stroke-linecap="round" stroke-dasharray="0 10"></path><text x="302" y="112" class="svgmono" fill="#FFFFFF">BRIGHT LIGHT</text><path class="an-d2" d="M440 108h70" stroke="#00BE7B" stroke-width="6.4" stroke-linecap="round" stroke-dasharray="0 10"></path><text x="302" y="150" class="svgmono" fill="#FFFFFF">UNSEEN FACES</text><path class="an-d3" d="M440 146h50" stroke="#00BE7B" stroke-width="6.4" stroke-linecap="round" stroke-dasharray="0 10"></path><text x="302" y="188" class="svgmono" fill="#FFFFFF">NOT REPORTED YET</text><path class="an-d1" d="M440 184h30" stroke="#E4FF83" stroke-width="6.4" stroke-linecap="round" stroke-dasharray="0 10"></path><text x="302" y="236" class="svgmono" fill="#00BE7B">FOUND BEFORE IT SHIPS</text></svg></div>
+          <div class="pain-txt">
+            <span class="label g">How Tensorleap fixes it</span>
+            <p><b>Finds the failure modes before release.</b> It runs our data through the model, labeled or not, and groups where it breaks by what the model gets wrong.</p>
+            <p><b>Shows the ones nobody reported.</b> Next to the cases we already know, like the hand near the lens or strong light, it surfaces the ones we haven't seen yet.</p>
+            <div class="get"><span class="label">What we get</span><p>A named list of where each driver monitoring model is weak, before a release goes to a car maker.</p></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="pain" id="p2" aria-labelledby="p2h">
+        <header class="pain-h"><span class="n">PROBLEM 2 · TIME TO MARKET</span><h3 id="p2h">When a model fails, the cause could be anywhere.</h3>
+          <p>It can be the data, the processing code, the labels or the post-processing. Checking each one by hand takes days.</p></header>
+        <div class="pain-b">
+          <div class="pain-vis"><svg viewBox="0 0 560 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba2T ba2D" class="fig"><title id="ba2T">Tracing a failure to its cause, today and with Tensorleap</title><desc id="ba2D">Today a failure could come from the data, the processing code, the labels or the post-processing, and each one has to be checked by hand. With Tensorleap the failure mode is traced to one cause, missing training data, and the other suspects are ruled out.</desc><rect x="0" y="0" width="560" height="262" rx="10" fill="#24262D"></rect><text x="24" y="26" class="svgmono" fill="#8D939B">TODAY</text><text x="300" y="26" class="svgmono" fill="#00BE7B">WITH TENSORLEAP</text><text x="548" y="26" class="svgmono" fill="#5C626E" text-anchor="end">ILLUSTRATION</text><rect x="12" y="38" width="260" height="212" rx="8" fill="#1D1E25"></rect><rect x="288" y="38" width="260" height="212" rx="8" fill="#1D1E25" stroke="#00BE7B" stroke-opacity=".35"></rect><rect x="98" y="58" width="88" height="30" fill="#383E49"></rect><text x="110" y="78" class="svgmono" fill="#FFFFFF">FAILURE</text><line x1="142" y1="88" x2="80" y2="128" stroke="#8D939B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="4 4"></line><g><rect x="22" y="128" width="116" height="30" fill="#4A4F5A" opacity="1"></rect><text x="32" y="148" class="svgmono" fill="#FFFFFF">DATA ?</text></g><line x1="142" y1="88" x2="204" y2="128" stroke="#8D939B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="4 4"></line><g><rect x="146" y="128" width="116" height="30" fill="#4A4F5A" opacity="1"></rect><text x="156" y="148" class="svgmono" fill="#FFFFFF">PROCESSING ?</text></g><line x1="142" y1="88" x2="80" y2="176" stroke="#8D939B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="4 4"></line><g><rect x="22" y="176" width="116" height="30" fill="#4A4F5A" opacity="1"></rect><text x="32" y="196" class="svgmono" fill="#FFFFFF">LABELS ?</text></g><line x1="142" y1="88" x2="204" y2="176" stroke="#8D939B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="4 4"></line><g><rect x="146" y="176" width="116" height="30" fill="#4A4F5A" opacity="1"></rect><text x="156" y="196" class="svgmono" fill="#FFFFFF">POST-PROC ?</text></g><rect x="374" y="58" width="88" height="30" fill="#383E49"></rect><text x="386" y="78" class="svgmono" fill="#FFFFFF">FAILURE</text><line x1="418" y1="88" x2="356" y2="128" stroke="#00BE7B" stroke-opacity=".9" stroke-width="2"></line><g class="an-d2"><rect x="298" y="128" width="116" height="30" fill="#00BE7B" opacity="1"></rect><text x="308" y="148" class="svgmono" fill="#191A20">DATA</text></g><line x1="418" y1="88" x2="480" y2="128" stroke="#8D939B" stroke-opacity=".35" stroke-width="1"></line><g><rect x="422" y="128" width="116" height="30" fill="#383E49" opacity="0.5"></rect><text x="432" y="148" class="svgmono" fill="#FFFFFF">PROCESSING</text></g><line x1="418" y1="88" x2="356" y2="176" stroke="#8D939B" stroke-opacity=".35" stroke-width="1"></line><g><rect x="298" y="176" width="116" height="30" fill="#383E49" opacity="0.5"></rect><text x="308" y="196" class="svgmono" fill="#FFFFFF">LABELS</text></g><line x1="418" y1="88" x2="480" y2="176" stroke="#8D939B" stroke-opacity=".35" stroke-width="1"></line><g><rect x="422" y="176" width="116" height="30" fill="#383E49" opacity="0.5"></rect><text x="432" y="196" class="svgmono" fill="#FFFFFF">POST-PROC</text></g><text x="24" y="236" class="svgmono" fill="#8D939B">CHECK EVERY SUSPECT</text><text x="300" y="236" class="svgmono" fill="#00BE7B">MISSING DATA · FIX THAT</text></svg></div>
+          <div class="pain-txt">
+            <span class="label g">How Tensorleap fixes it</span>
+            <p><b>Traces each failure mode to a cause.</b> Missing or underrepresented data, mislabeled samples, or how the model was trained, so we fix the right thing first.</p>
+            <p><b>Checks a model before it ships.</b> It can sit in CI/CD, so every new model gets the same analysis before release, whatever the test set score says.</p>
+            <div class="get"><span class="label">What we get</span><p>Fewer rounds of reproduce, guess, retrain. Each fix goes at the cause the model itself points to.</p></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="pain" id="p3" aria-labelledby="p3h">
+        <header class="pain-h"><span class="n">PROBLEM 3 · SCALE</span><h3 id="p3h">Labeling is labor intensive, so we can't label everything.</h3>
+          <p>The fix for an edge case is more data like it, labeled. Picking that data by hand does not scale, and labeling everything is out of the question.</p></header>
+        <div class="pain-b">
+          <div class="pain-vis"><svg viewBox="0 0 560 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba3T ba3D" class="fig"><title id="ba3T">Choosing what to label, today and with Tensorleap</title><desc id="ba3D">Today a large pile of unlabeled cabin frames and no way to tell which ones would fix a failure, so labeling is broad and slow. With Tensorleap the few frames that fix a known failure mode, a hand near the lens, are picked out from the unlabeled data, based on our own model.</desc><rect x="0" y="0" width="560" height="262" rx="10" fill="#24262D"></rect><text x="24" y="26" class="svgmono" fill="#8D939B">TODAY</text><text x="300" y="26" class="svgmono" fill="#00BE7B">WITH TENSORLEAP</text><text x="548" y="26" class="svgmono" fill="#5C626E" text-anchor="end">ILLUSTRATION</text><rect x="12" y="38" width="260" height="212" rx="8" fill="#1D1E25"></rect><rect x="288" y="38" width="260" height="212" rx="8" fill="#1D1E25" stroke="#00BE7B" stroke-opacity=".35"></rect><defs><pattern id="gL" x="30" y="56" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="24" height="22" fill="#4A4F5A" opacity="1"></rect></pattern></defs><rect x="30" y="56" width="240" height="150" fill="url(#gL)"></rect><text x="26" y="226" class="svgmono" fill="#8D939B">LABEL ALL OF IT?</text><defs><pattern id="gR" x="306" y="56" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="24" height="22" fill="#383E49" opacity="0.45"></rect></pattern></defs><rect x="306" y="56" width="240" height="150" fill="url(#gR)"></rect><rect class="an-tile" x="366" y="56" width="24" height="22" fill="#00BE7B"></rect><rect class="an-tile" x="486" y="86" width="24" height="22" fill="#00BE7B"></rect><rect class="an-tile" x="426" y="116" width="24" height="22" fill="#00BE7B"></rect><rect class="an-tile" x="336" y="146" width="24" height="22" fill="#00BE7B"></rect><rect class="an-tile" x="456" y="176" width="24" height="22" fill="#00BE7B"></rect><text x="302" y="214" class="svgmono" fill="#00BE7B">5 FRAMES THAT FIX</text><text x="302" y="232" class="svgmono" fill="#FFFFFF">HAND NEAR LENS · LABEL THESE</text></svg></div>
+          <div class="pain-txt">
+            <span class="label g">How Tensorleap fixes it</span>
+            <p><b>Picks the unlabeled frames that fix a known failure.</b> It scans our unlabeled data and finds the samples our own model hasn't learned, the ones that resolve that failure mode.</p>
+            <p><b>Works with what we already run.</b> It can feed labeling, augmentation or a synthetic data engine with what the model needs.</p>
+            <div class="get"><span class="label">What we get</span><p>Labeling goes to the frames that close a failure, and our data pipeline is steered by what the model needs.</p></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="how" data-section="how" aria-labelledby="s-how">
+    <div class="sec-head">
+      <span class="label">How Tensorleap does it</span>
+      <h2 id="s-how">It works from inside the model</h2>
+    </div>
+    <div class="how">
+      <div class="how-c"><span class="label g">01</span><h3>Reads the whole model</h3><p>It parses the network's graph and builds latent spaces from the activations at every layer, not only the output.</p></div>
+      <div class="how-c"><span class="label g">02</span><h3>Labeled and unlabeled data</h3><p>With labels it groups failures by cause. Without labels it finds the samples the model hasn't learned, at the scale of our full datasets.</p></div>
+      <div class="how-c"><span class="label g">03</span><h3>Runs on our side</h3><p>Installed on prem or in our cloud, with no internet connection needed. Our models and data stay where they are, which matters for GDPR.</p></div>
+    </div>
+    <p class="fitline"><span class="label g">Also</span> A new car maker's cabin or camera is a new domain. Tensorleap can show how different it looks to the model before we roll out.</p>
+  </section>
+
+  <section class="sec" id="dev" data-section="dev" aria-labelledby="s-dev">
+    <div class="sec-head">
+      <span class="label">For our developers</span>
+      <h2 id="s-dev">What it takes to hook it up</h2>
+    </div>
+    <div class="how">
+      <div class="how-c"><span class="label g">Integration</span><h3>A few Python functions</h3><p>One that loads the model, one that reads an input, one that computes the loss or metric. Most of it is already in our repo. Data stays in the same place and format.</p></div>
+      <div class="how-c"><span class="label g">State</span><h3>Fine with short-lived GPU nodes</h3><p>Tensorleap keeps its state on a persistent volume we choose. If the machine is spun down after training, it comes back to the same place.</p></div>
+      <div class="how-c"><span class="label g">Pipeline</span><h3>Plugs into our tools</h3><p>The interface is Python. It connects to labeling, data management, augmentation and synthetic data tools, and to CI/CD.</p></div>
+    </div>
+    <p class="fitline"><span class="label g">Note</span> On a local install nothing is uploaded anywhere. The dashboard reads from storage we control.</p>
+  </section>
+
+  <section class="sec" id="pov" data-section="pov" aria-labelledby="s-pov">
+    <div class="sec-head">
+      <span class="label">The Proof of Value</span>
+      <h2 id="s-pov">One driver monitoring model, up to 4 weeks, on our side</h2>
+      <p class="sub">We agree the success criteria with Tensorleap before we start, starting from the failure modes we already know.</p>
+    </div>
+    <div class="povc">
+      <div class="pc"><span class="label g">Problem 1</span><h3>Unknown failures</h3><p>The failure modes in that model we don't know about yet, next to the ones we do.</p></div>
+      <div class="pc"><span class="label g">Problem 2</span><h3>Root causes</h3><p>Each failure mode traced to its cause: data, labels or training.</p></div>
+      <div class="pc"><span class="label g">Problem 3</span><h3>What to label</h3><p>The unlabeled frames that fix one failure mode, then that mode fixed and checked.</p></div>
+    </div>
+    <div class="povrow">
+      <div class="povcol">
+        <span class="label">How it runs</span>
+        <ol class="steps">
+          <li><b>Share this page</b> with the team that owns the driver monitoring models.</li>
+          <li><b>A session with that team</b>: the demo on their questions, and which model to start with.</li>
+          <li><b>The Proof of Value</b>: installed on our side, one Tensorleap expert and one of our engineers, starting from the known failures (a hand near the camera, brightness).</li>
+          <li><b>The findings report</b>, reviewed with the model owner.</li>
+        </ol>
+      </div>
+      <div class="povcol">
+        <span class="label">Runs on our side</span>
+        <p>Our model and data stay with us, on prem or in our cloud, offline. A named Tensorleap engineer works with ours.</p>
+        <span class="label">What we'd bring</span>
+        <p>The model, its data and test sets, any unlabeled data, and some of one engineer's time.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<section class="plan" id="plan" data-section="plan" aria-labelledby="s-plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">The plan · Northwind Mobility and Tensorleap · updated after every call</span>
+      <h2 id="s-plan">Where things stand</h2>
+    </div>
+    <ol class="track">
+      <li class="done"><span class="s">Intro and demo</span><span class="d">Nov 26 · done</span></li>
+      <li class="now"><span class="s">Share with the model owners</span><span class="d">Now · Alex</span></li>
+      <li><span class="s">Session with the model team</span><span class="d">Deep dive, pick the model</span></li>
+      <li><span class="s">Proof of Value</span><span class="d">Up to 4 weeks, on our side</span></li>
+      <li><span class="s">Review results, then decide</span><span class="d">With the model owner</span></li>
+      <li><span class="s">Early deployment</span><span class="d">More driver monitoring models</span></li>
+    </ol>
+    <aside class="ask" aria-labelledby="ask-h">
+      <div class="ask-main">
+        <span class="label">The decision we need</span>
+        <h3 id="ask-h">Who owns our driver monitoring models in production, and would they give Tensorleap an hour?</h3>
+        <p>In that hour we pick the first model and the known failures to start from, and agree what a good result looks like. Then the Proof of Value runs on our side, and the findings report covers the unknown failure modes, their causes, and the data that fixes one of them.</p>
+      </div>
+      <div class="contact">
+        <span class="label">Contact · Yotam Azriel, Tensorleap</span>
+        <div class="addr"><code id="mail">yotam@tensorleap.ai</code><button class="btn" id="copy" type="button">Copy email</button></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <svg viewBox="0 0 614.227 100" fill="currentColor" role="img" aria-label="Tensorleap" class="logo"><use href="#tllogo"></use></svg>
+    <span>Prepared for Northwind Mobility. Fictional test page.</span>
+  </footer>
+</div>
+
+<div id="gate" hidden>
+  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <span class="label g">Tensorleap brief</span>
+    <h2 id="gate-title">Open the brief</h2>
+    <p>Add your name and work email to open it on this device.</p>
+    <form novalidate>
+      <label for="g-name">Name</label>
+      <input id="g-name" name="name" autocomplete="name" required>
+      <label for="g-email">Work email</label>
+      <input id="g-email" name="email" type="email" autocomplete="email" required>
+      <p class="err" data-gate-error></p>
+      <button class="btn" type="submit">Open the brief</button>
+      <p class="fine">We use this only to follow up on this brief.</p>
+    </form>
+  </div>
+</div>
+<script>
+(function(){var N="http://www.w3.org/2000/svg";
+[].forEach.call(document.querySelectorAll("g[data-c]"),function(g){g.getAttribute("data-c").split(" ").forEach(function(p){var a=p.split(","),c=document.createElementNS(N,"circle");c.setAttribute("cx",a[0]);c.setAttribute("cy",a[1]);c.setAttribute("r",g.getAttribute("data-r"));c.setAttribute("fill",g.getAttribute("data-f"));if(g.getAttribute("data-o"))c.setAttribute("opacity",g.getAttribute("data-o"));g.appendChild(c);});});
+[].forEach.call(document.querySelectorAll("g[data-t]"),function(g){g.getAttribute("data-t").split(" ").forEach(function(p){var a=p.split(","),r=document.createElementNS(N,"rect");r.setAttribute("class","an-tile");r.setAttribute("style","animation-delay:"+a[2]+"s");r.setAttribute("x",a[0]);r.setAttribute("y",a[1]);r.setAttribute("width","13");r.setAttribute("height","13");r.setAttribute("rx","2");r.setAttribute("fill",g.getAttribute("data-f"));g.appendChild(r);});});
+})();
+
+(function(){
+  "use strict";
+  var b=document.getElementById('copy'),m=document.getElementById('mail');
+  if(b&&m){b.addEventListener('click',function(){
+    var t=m.textContent;
+    function sel(){var r=document.createRange();r.selectNodeContents(m);var s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press copy';}
+    try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy email'},1800)},sel);}catch(e){sel();}
+  });}
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function pick(i,focus){
+    tabs.forEach(function(t,j){
+      var on=i===j; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+    });
+    if(focus) tabs[i].focus();
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){pick(i);});
+    t.addEventListener('keydown',function(e){
+      var k=e.key, n=tabs.length;
+      if(k==='ArrowDown'||k==='ArrowRight'){e.preventDefault();pick((i+1)%n,true);}
+      else if(k==='ArrowUp'||k==='ArrowLeft'){e.preventDefault();pick((i-1+n)%n,true);}
+    });
+  });
+  var links=[].slice.call(document.querySelectorAll('.snav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){
+    var y=window.innerHeight*0.35, cur=0;
+    secs.forEach(function(s,i){ if(s && s.getBoundingClientRect().top<=y) cur=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===cur); });
+  }
+  window.addEventListener('scroll',spy,{passive:true}); spy();
+})();
+</script>
+<script>window.BRIEF_CONFIG = { mixpanelToken: 'c98066bb2ce61e7c99451c233ab113ac' };</script>
+<script src="../assets/vendor/mixpanel-2.55.1.umd.js"></script>
+<script src="../assets/brief-tracking.js"></script>
+</body>
+</html>

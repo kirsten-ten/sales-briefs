@@ -20,11 +20,11 @@ const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
 const PORT = 8787;
 const BASE = `http://localhost:${PORT}`;
-const BRIEF = 'acme-robotics-a41c07';
+const BRIEF = 'northwind-mobility-7e3b91';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function readAll(page) {
-  for (const s of ['problem-1', 'problem-2', 'pov', 'next-steps']) {
+  for (const s of ['case', 'how', 'dev', 'pov', 'plan']) {
     await page.locator(`[data-section="${s}"]`).scrollIntoViewIfNeeded();
     await sleep(250);
   }
@@ -155,10 +155,10 @@ async function main() {
     assert.equal(by['Yoav Test'].views, 3);
     assert.equal(by['Yoav Test'].devices, 2);
   });
-  await check('R8: Anna one person on 2 devices, forwarded by Yoav, read all 4 sections', async () => {
+  await check('R8: Anna one person on 2 devices, forwarded by Yoav, read all 5 sections', async () => {
     assert.equal(by['Anna Test'].devices, 2);
     assert.equal(by['Anna Test'].forwarded_by, 'Yoav Test');
-    assert.equal(by['Anna Test'].sections.length, 4);
+    assert.equal(by['Anna Test'].sections.length, 5);
   });
   await check('R8: Ben forwarded by Anna', async () => assert.equal(by['Ben Test'].forwarded_by, 'Anna Test'));
   await check('R8: Cara came without a personal link', async () => assert.equal(by['Cara Test'].source, 'no link'));
